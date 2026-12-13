@@ -248,6 +248,9 @@ window.Zotero_File_Interface_Bibliography = new function () {
 			this.onDocPrefsWindowStyleChange(selectedStyleObj);
 		}
 		this.updateWindowSize();
+		// On Windows, the window itself does not shrink when the new style needs
+		// less room unless it is sized to content again after the current tick
+		setTimeout(() => this.updateWindowSize(), 0);
 	};
 
 	this.onBibWindowStyleChange = function (style = undefined) {
