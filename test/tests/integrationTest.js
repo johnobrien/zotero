@@ -25,6 +25,8 @@ describe("Zotero.Integration", function () {
 		// Will allow inserting notes
 		this.supportsTextInsertion = true;
 		this.supportsCitationMerging = false;
+		// Will display an option to exclude citations and bibliographies from spell check in the Doc Prefs
+		this.supportsNoProofing = false;
 		this.fields = [];
 	};
 	DocumentPluginDummy.Application.prototype = {
@@ -84,6 +86,14 @@ describe("Zotero.Integration", function () {
 		 * @param {String} data
 		 */
 		setDocumentData: function (data) {this.data = data},
+		/**
+		 * Sets whether the text of fields is excluded from spell checking.
+		 * Only called if Application.supportsNoProofing is true.
+		 * @param {String} fieldType
+		 * @param {Boolean} noProofing
+		 * @param {Boolean} updateExisting - whether to also update the fields already in the document
+		 */
+		setNoProofing: (fieldType, noProofing, updateExisting) => 0,
 		/**
 		 * Inserts a field at cursor position and initializes the field object.
 		 * If Document.insertText() was called previously inserts the field
@@ -533,6 +543,36 @@ describe("Zotero.Integration", function () {
 					styleInstallStub.restore();
 					styleGetStub.restore();	
 				});
+			});
+		});
+		
+		describe('#setDocPrefs', function () {
+			var docID = this.fullTitle();
+			var setNoProofingStub;
+			
+			beforeEach(async function () {
+				await initDoc(docID);
+				applications[docID].supportsNoProofing = true;
+				setNoProofingStub = sinon.stub().resolves();
+				applications[docID].doc.setNoProofing = setNoProofingStub;
+			});
+			
+			afterEach(function () {
+				setDefaultIntegrationDocPrefs();
+			});
+			
+			it('should update existing fields when noProofing is changed', async function () {
+				dialogResults.integrationDocPrefs.noProofing = true;
+				await execCommand('setDocPrefs', docID);
+				assert.isTrue(setNoProofingStub.calledWith('Field', true, true));
+				let data = new Zotero.Integration.DocumentData(applications[docID].doc.data);
+				assert.isTrue(data.prefs.noProofing);
+			});
+			
+			it('should not update existing fields when noProofing is unchanged', async function () {
+				await execCommand('setDocPrefs', docID);
+				assert.isTrue(setNoProofingStub.called);
+				assert.isTrue(setNoProofingStub.alwaysCalledWith('Field', false, false));
 			});
 		});
 		

@@ -209,6 +209,10 @@ window.Zotero_File_Interface_Bibliography = new function () {
 			
 			document.getElementById("automaticCitationUpdates-checkbox").checked = !_io.delayCitationUpdates;
 		}
+		if (document.getElementById("noProofing-container")) {
+			document.getElementById("noProofing-container").hidden = !_io.supportsNoProofing;
+			document.getElementById("noProofing").checked = !!_io.noProofing;
+		}
 		
 		if (_io.showImportExport) {
 			document.querySelector('#exportImport').hidden = false;
@@ -323,6 +327,7 @@ window.Zotero_File_Interface_Bibliography = new function () {
 		_io.useEndnotes = styleConfigurator.displayAs == "endnotes" ? 1 : 0;
 		_io.fieldType = (document.getElementById("formatUsingBookmarks").checked ? _io.secondaryFieldType : _io.primaryFieldType);
 		_io.delayCitationUpdates = !document.getElementById("automaticCitationUpdates-checkbox").checked;
+		_io.noProofing = document.getElementById("noProofing").checked;
 	};
 	
 	

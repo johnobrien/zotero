@@ -665,6 +665,7 @@ Zotero.Integration = new function () {
 			progressBar.reset();
 			progressBar.segments = session.progressBar.segments;
 		}
+		await session.setNoProofing(false);
 		return [session, documentImported];
 	};
 	
@@ -2049,6 +2050,7 @@ Zotero.Integration.Session.prototype.setDocPrefs = async function (showImportExp
 	io.primaryFieldType = this.primaryFieldType;
 	io.secondaryFieldType = this.secondaryFieldType;
 	io.showImportExport = false;
+	io.supportsNoProofing = !!this._app.supportsNoProofing;
 	
 	if (this.data) {
 		io.style = this.data.style.styleID;
@@ -2059,6 +2061,7 @@ Zotero.Integration.Session.prototype.setDocPrefs = async function (showImportExp
 		io.delayCitationUpdates = this.data.prefs.delayCitationUpdates;
 		io.dontAskDelayCitationUpdates = this.data.prefs.dontAskDelayCitationUpdates;
 		io.automaticJournalAbbreviations = this.data.prefs.automaticJournalAbbreviations;
+		io.noProofing = !!this.data.prefs.noProofing;
 		io.requireStoreReferences = !Zotero.Utilities.isEmpty(this.embeddedItems);
 		io.showImportExport = showImportExport && this.data.prefs.fieldType && this._app.supportsImportExport;
 	}
@@ -2088,6 +2091,9 @@ Zotero.Integration.Session.prototype.setDocPrefs = async function (showImportExp
 	data.prefs.fieldType = io.fieldType;
 	data.prefs.automaticJournalAbbreviations = io.automaticJournalAbbreviations;
 	data.prefs.delayCitationUpdates = io.delayCitationUpdates
+	if (io.supportsNoProofing) {
+		data.prefs.noProofing = !!io.noProofing;
+	}
 	
 	var forceStyleReset = oldData
 		&& (
@@ -2098,6 +2104,11 @@ Zotero.Integration.Session.prototype.setDocPrefs = async function (showImportExp
 
 	// need to do this after setting the data so that we know if it's a note style
 	this.data.prefs.noteType = this.style && this.styleClass == "note" ? io.useEndnotes+1 : 0;
+	
+	if (!!oldData.prefs.noProofing != !!data.prefs.noProofing) {
+		// If the field type is changing too, the fields have not been converted yet
+		await this.setNoProofing(true, oldData.prefs.fieldType);
+	}
 	
 	if (!oldData || oldData.style.styleID != data.style.styleID
 			|| oldData.prefs.noteType != data.prefs.noteType
@@ -2110,6 +2121,19 @@ Zotero.Integration.Session.prototype.setDocPrefs = async function (showImportExp
 	
 	return oldData || null;
 }
+
+/**
+ * Tells the word processor plugin whether the text of citations and bibliographies should be
+ * excluded from spell checking. Does nothing if the plugin does not support it.
+ * @param {Boolean} updateExisting - Whether to also update the fields already in the document
+ * @param {String} [fieldType] - Field type to update, if not the one in the document preferences
+ */
+Zotero.Integration.Session.prototype.setNoProofing = async function (updateExisting, fieldType) {
+	if (!this._app.supportsNoProofing || !this.data) return;
+	fieldType = fieldType || this.data.prefs.fieldType;
+	if (!fieldType) return;
+	await this._doc.setNoProofing(fieldType, !!this.data.prefs.noProofing, updateExisting);
+};
 
 Zotero.Integration.Session.prototype.exportDocument = async function () {
 	Zotero.debug("Integration: Exporting the document");

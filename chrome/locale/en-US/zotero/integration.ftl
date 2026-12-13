@@ -138,6 +138,9 @@ integration-prefs-automaticCitationUpdates-description = Disabling updates can s
 integration-prefs-automaticJournalAbbeviations =
     .label = Use MEDLINE journal abbreviations
 integration-prefs-automaticJournalAbbeviations-description = The “Journal Abbr” field will be ignored.
+integration-prefs-noProofing =
+    .label = Exclude citations and bibliography from spell check
+integration-prefs-noProofing-description = Names and titles in citations will not be marked as spelling errors.
 integration-prefs-exportDocument =
     .label = Switch to a Different Word Processor…
 
