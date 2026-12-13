@@ -376,6 +376,12 @@ window.Zotero_File_Interface_Bibliography = new function () {
 		document.querySelector(".advanced-body").hidden = collapsed;
 		header.classList.toggle("collapsed", collapsed);
 		this.updateWindowSize();
+		// On Windows, the window itself does not shrink when the section is collapsed
+		// unless it is sized to content again after the current tick, which leaves
+		// an unpainted strip below the dialog buttons
+		if (collapsed) {
+			setTimeout(() => this.updateWindowSize(), 0);
+		}
 	};
 
 	/**
